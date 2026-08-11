@@ -39,9 +39,57 @@
 13. [Step 10: Test with GitHub Actions](#-step-10-test-with-github-actions)
 14. [Step 11: Customize Schedule](#-step-11-customize-schedule)
 15. [Step 12: Add Custom API Key (Optional)](#-step-12-add-custom-api-key-optional)
-16. [Troubleshooting](#-troubleshooting)
-17. [FAQ](#-faq)
-18. [Project Structure](#-project-structure)
+16. [Quick Setup (One-Click Automation)](#-quick-setup-one-click-automation)
+17. [Troubleshooting](#-troubleshooting)
+18. [FAQ](#-faq)
+19. [Project Structure](#-project-structure)
+
+---
+
+## 🚀 Quick Setup (One-Click Automation)
+
+**Don't want to follow 12 steps manually?** Use our automated setup wizard!
+
+The `automation/` folder contains scripts that do EVERYTHING for you — opens the right websites, installs Python if missing, generates tokens, pushes code, and configures your bot automatically.
+
+### How to Use
+
+#### Windows (PowerShell — Recommended)
+```powershell
+# Right-click setup.ps1 → "Run with PowerShell"
+# OR run from terminal:
+powershell -ExecutionPolicy Bypass -File automation\setup.ps1
+```
+
+#### Windows (CMD/Batch)
+```cmd
+# Double-click setup.bat
+# OR run from terminal:
+automation\setup.bat
+```
+
+### What the Script Does Automatically
+
+| Step | Action | You Do |
+|------|--------|--------|
+| 1 | Opens LinkedIn Developer Portal | Create your app |
+| 2 | Opens Products page | Click "Request Access" |
+| 3 | Shows redirect URL to copy | Paste it in LinkedIn |
+| 4 | Runs token generator script | Enter Client ID/Secret |
+| 5 | Opens GitHub new repo page | Create the repo |
+| 6 | Opens Secrets page + PAT page | Add 6 secrets |
+| 7 | Auto-updates `GH_REPO` in code | Nothing (automatic) |
+| 8 | Pushes code to your repo | Enter your PAT |
+| 9 | Opens Actions page | Click "Run workflow" |
+
+### Auto-Install: Python
+
+If Python is not installed on your system, the script will:
+1. Download Python 3.11 from python.org
+2. Install it silently with PATH configured
+3. Continue with setup — no restart needed
+
+> **Total time: 5-10 minutes** | See full guide: [`automation/GUIDE.md`](automation/GUIDE.md)
 
 ---
 
@@ -823,6 +871,11 @@ linkedin-autopost-template/
 │   ├── day04.md                  # ← Fourth post
 │   ├── day05.md                  # ← Fifth post
 │   └── dayXX.md                  # ← Add as many as you want!
+│
+├── 📁 automation/                # One-click setup wizard
+│   ├── setup.ps1                 # PowerShell setup (auto-installs Python)
+│   ├── setup.bat                 # CMD/Batch setup (auto-installs Python)
+│   └── GUIDE.md                  # How to use the automation scripts
 │
 └── 📁 .github/workflows/
     └── linkedin_post.yml         # GitHub Actions automation config

@@ -19,13 +19,49 @@ echo.
 REM Check Python
 python --version >nul 2>&1
 if %ERRORLEVEL% neq 0 (
-    echo [ERROR] Python 3 not found!
-    echo Download from: https://www.python.org/downloads/
-    start https://www.python.org/downloads/
+    echo [!] Python 3 not found. Installing automatically...
     echo.
-    echo Install Python (check "Add to PATH"), then run this script again.
-    pause
-    exit /b 1
+
+    REM Download Python installer using PowerShell
+    echo Downloading Python 3.11.9...
+    powershell -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri 'https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe' -OutFile '%TEMP%\python-installer.exe' -UseBasicParsing"
+
+    if not exist "%TEMP%\python-installer.exe" (
+        echo [ERROR] Download failed. Please install Python manually:
+        echo   https://www.python.org/downloads/
+        start https://www.python.org/downloads/
+        echo.
+        echo Install Python (check "Add to PATH"), then run this script again.
+        pause
+        exit /b 1
+    )
+
+    echo [OK] Downloaded successfully.
+    echo Installing Python (this may take 1-2 minutes)...
+    echo   - Adding to PATH automatically
+    echo   - Installing pip
+    echo.
+
+    REM Install Python silently with PATH
+    "%TEMP%\python-installer.exe" /quiet InstallAllUsers=0 PrependPath=1 Include_pip=1
+    
+    REM Refresh PATH for current session
+    for /f "tokens=2*" %%A in ('reg query "HKCU\Environment" /v Path 2^>nul') do set "PATH=%%B;%PATH%"
+
+    REM Clean up
+    del "%TEMP%\python-installer.exe" >nul 2>&1
+
+    REM Verify
+    python --version >nul 2>&1
+    if %ERRORLEVEL% neq 0 (
+        echo [ERROR] Python installation may require a restart.
+        echo Please close this window, restart your computer, and run this script again.
+        pause
+        exit /b 1
+    )
+
+    echo [OK] Python installed successfully!
+    echo.
 )
 
 echo [OK] Python found.

@@ -34,13 +34,70 @@ foreach ($p in $pythonPaths) {
 }
 
 if (-not $python) {
-    Write-Host "[ERROR] Python 3 not found!" -ForegroundColor Red
-    Write-Host "Download from: https://www.python.org/downloads/" -ForegroundColor Yellow
-    Start-Process "https://www.python.org/downloads/"
+    Write-Host "[!] Python 3 not found. Installing automatically..." -ForegroundColor Yellow
     Write-Host ""
-    Write-Host "Install Python, then run this script again."
-    Read-Host "Press Enter to exit"
-    exit 1
+
+    # Download Python installer
+    $pythonVersion = "3.11.9"
+    $installerUrl = "https://www.python.org/ftp/python/$pythonVersion/python-$pythonVersion-amd64.exe"
+    $installerPath = "$env:TEMP\python-installer.exe"
+
+    Write-Host "Downloading Python $pythonVersion..." -ForegroundColor Cyan
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -Uri $installerUrl -OutFile $installerPath -UseBasicParsing
+        Write-Host "[OK] Downloaded successfully." -ForegroundColor Green
+    } catch {
+        Write-Host "[ERROR] Download failed. Please install Python manually:" -ForegroundColor Red
+        Write-Host "  https://www.python.org/downloads/" -ForegroundColor Yellow
+        Start-Process "https://www.python.org/downloads/"
+        Read-Host "Press Enter to exit"
+        exit 1
+    }
+
+    # Install Python silently (adds to PATH)
+    Write-Host "Installing Python (this may take 1-2 minutes)..." -ForegroundColor Cyan
+    Write-Host "  - Adding to PATH automatically" -ForegroundColor White
+    Write-Host "  - Installing pip" -ForegroundColor White
+    Write-Host ""
+
+    Start-Process -FilePath $installerPath -ArgumentList "/quiet", "InstallAllUsers=0", "PrependPath=1", "Include_pip=1" -Wait
+
+    # Refresh PATH
+    $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")
+
+    # Verify installation
+    $python = $null
+    foreach ($p in $pythonPaths) {
+        try {
+            $ver = & $p --version 2>&1
+            if ($ver -match "Python 3") {
+                $python = $p
+                break
+            }
+        } catch {}
+    }
+
+    # Also check the default install location
+    if (-not $python) {
+        $defaultPath = "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe"
+        if (Test-Path $defaultPath) {
+            $python = $defaultPath
+        }
+    }
+
+    # Clean up installer
+    Remove-Item $installerPath -Force -ErrorAction SilentlyContinue
+
+    if (-not $python) {
+        Write-Host "[ERROR] Python installation may require a restart." -ForegroundColor Red
+        Write-Host "Please close this window, restart your computer, and run this script again." -ForegroundColor Yellow
+        Read-Host "Press Enter to exit"
+        exit 1
+    }
+
+    Write-Host "[OK] Python installed successfully!" -ForegroundColor Green
+    Write-Host ""
 }
 
 Write-Host "[OK] Python found: $python" -ForegroundColor Green
