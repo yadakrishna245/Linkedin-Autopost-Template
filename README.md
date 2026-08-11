@@ -7,6 +7,7 @@
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Auto%20Post-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com)
 [![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-Automated-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)](https://github.com/features/actions)
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
 ---
 
@@ -108,26 +109,48 @@ This is a **ready-to-use template** that automatically posts content to your Lin
 
 ## ⚙️ How It Works
 
+```mermaid
+flowchart TD
+    A[📝 You write posts<br/>day01.md, day02.md, day03.md...] --> B
+    B[⏰ GitHub Actions triggers<br/>on schedule every 2 days] --> C
+    C[🐍 Python script runs<br/>picks next post from posts/ folder] --> D
+    D{🔑 Token valid?}
+    D -->|Yes| F[📤 Posts to LinkedIn<br/>via REST API]
+    D -->|No| E[🔄 Auto-refresh token<br/>using refresh token]
+    E --> F
+    F --> G[✅ Post goes LIVE<br/>on your LinkedIn profile]
+    G --> H[📊 Updates tracker<br/>last_posted_day.txt]
+    H --> I[💾 Commits tracker<br/>back to GitHub repo]
+    I --> J[🔁 Next run picks<br/>the next post automatically]
+
+    style A fill:#1a1a2e,stroke:#0A66C2,color:#fff
+    style B fill:#16213e,stroke:#2088FF,color:#fff
+    style C fill:#0f3460,stroke:#3776AB,color:#fff
+    style D fill:#533483,stroke:#9b59b6,color:#fff
+    style E fill:#e94560,stroke:#c0392b,color:#fff
+    style F fill:#0A66C2,stroke:#084d93,color:#fff
+    style G fill:#27ae60,stroke:#1e8449,color:#fff
+    style H fill:#2c3e50,stroke:#34495e,color:#fff
+    style I fill:#2c3e50,stroke:#34495e,color:#fff
+    style J fill:#1a1a2e,stroke:#0A66C2,color:#fff
 ```
-You write posts (day01.md, day02.md, day03.md...)
-         │
-         ▼
-GitHub Actions runs on schedule (e.g., every 2 days at 9 AM IST)
-         │
-         ▼
-Script picks the next post automatically
-         │
-         ▼
-(Optional) Fetches data from external API (news, trends, etc.)
-         │
-         ▼
-Posts to your LinkedIn via LinkedIn REST API
-         │
-         ▼
-Updates tracker file → commits back to repo
-         │
-         ▼
-Next run picks the next post automatically
+
+### Setup Flow (One-Time)
+
+```mermaid
+flowchart LR
+    A[🏢 Create LinkedIn App] --> B[🔐 Generate Tokens]
+    B --> C[📦 Create GitHub Repo]
+    C --> D[🔑 Add Secrets]
+    D --> E[🚀 Push Code]
+    E --> F[✅ Bot is LIVE!]
+
+    style A fill:#0A66C2,stroke:#084d93,color:#fff
+    style B fill:#e94560,stroke:#c0392b,color:#fff
+    style C fill:#2c3e50,stroke:#34495e,color:#fff
+    style D fill:#f39c12,stroke:#e67e22,color:#fff
+    style E fill:#3776AB,stroke:#2c6090,color:#fff
+    style F fill:#27ae60,stroke:#1e8449,color:#fff
 ```
 
 ---
