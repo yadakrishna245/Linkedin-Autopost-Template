@@ -17,6 +17,7 @@ Usage:
 import http.server
 import urllib.parse
 import urllib.request
+import urllib.error
 import json
 import webbrowser
 
@@ -130,19 +131,44 @@ if __name__ == "__main__":
     print("Exchanging for access token...")
 
     # Get tokens
-    token_data = get_access_token(auth_code)
+    try:
+        token_data = get_access_token(auth_code)
+    except urllib.error.HTTPError as e:
+        print(f"\nERROR: Token exchange failed!")
+        print(f"Status: {e.code}")
+        print(f"Response: {e.read().decode()}")
+        print("\nPossible causes:")
+        print("- Wrong Client ID or Client Secret")
+        print("- Redirect URL mismatch")
+        print("- Authorization code expired (try again quickly)")
+        exit(1)
+    except Exception as e:
+        print(f"\nERROR: {e}")
+        print("Check your internet connection and try again.")
+        exit(1)
 
     access_token = token_data["access_token"]
     refresh_token = token_data.get("refresh_token", "N/A")
     expires_in = token_data.get("expires_in", "Unknown")
 
-    print(f"Access token obtained! Expires in: ~{int(expires_in)//86400} days")
+    try:
+        days = int(expires_in) // 86400
+        print(f"Access token obtained! Expires in: ~{days} days")
+    except (ValueError, TypeError):
+        print(f"Access token obtained! Expires in: {expires_in} seconds")
 
     # Get person ID
     print("Fetching LinkedIn Person ID...")
-    user_info = get_person_id(access_token)
-    person_id = user_info.get("sub", "Not found")
-    name = user_info.get("name", "Unknown")
+    try:
+        user_info = get_person_id(access_token)
+        person_id = user_info.get("sub", "Not found")
+        name = user_info.get("name", "Unknown")
+    except Exception as e:
+        print(f"Warning: Could not fetch Person ID automatically: {e}")
+        print("You can get it manually by visiting:")
+        print(f"  curl -H \"Authorization: Bearer {{token}}\" https://api.linkedin.com/v2/userinfo")
+        person_id = "COULD_NOT_FETCH"
+        name = "Unknown"
 
     print(f"Hello, {name}!")
     print()

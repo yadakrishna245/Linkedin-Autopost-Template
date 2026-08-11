@@ -118,11 +118,23 @@ def get_today_post():
     """Pick the next post sequentially from posts/ folder."""
     tracker_file = "last_posted_day.txt"
 
-    # Find all post files
-    posts = sorted(
-        [f for f in os.listdir("posts") if f.startswith("day") and f.endswith(".md")],
-        key=lambda x: int(x.replace("day", "").replace(".md", ""))
-    )
+    # Ensure posts/ folder exists
+    if not os.path.isdir("posts"):
+        print("ERROR: 'posts/' folder not found. Create it and add day01.md, day02.md, etc.")
+        return None
+
+    # Find all post files (safely filter only valid dayXX.md files)
+    all_files = [f for f in os.listdir("posts") if f.startswith("day") and f.endswith(".md")]
+    posts = []
+    for f in all_files:
+        try:
+            day_num = int(f.replace("day", "").replace(".md", ""))
+            posts.append(f)
+        except ValueError:
+            print(f"Warning: Skipping invalid filename '{f}' (expected format: dayXX.md)")
+            continue
+
+    posts.sort(key=lambda x: int(x.replace("day", "").replace(".md", "")))
 
     if not posts:
         return None
